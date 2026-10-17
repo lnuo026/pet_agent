@@ -13,7 +13,7 @@ FALLBACK_MESSAGE = (
 )
 
 class ChatRequest(BaseModel):
-     # Field(..., 其他规则) = "必填 + 附加这些规则"
+     # Field(...,其他规则) = "必填 + 附加这些规则"
      message: str = Field(..., max_length=2000)
      sessionId: str
 
