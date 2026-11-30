@@ -1,3 +1,10 @@
+# 把你的接口现在正确的表现记下来,写成能自动检查的代码。
+# 访问首页,返回 {"status": "ok"}。
+# 发一条症状,模型返回 RED 时,接口给出 triageLevel 为 red,回复里没有标签。
+# 这次对话写了两条日志,一条用户,一条助手。
+# Gemini 出错时返回 503。
+# 一分钟超过 10 次返回 429。
+
 from fastapi.testclient import TestClient 
 from app.main import app
 from app.routers import chat as chat_router

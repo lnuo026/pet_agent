@@ -4,6 +4,8 @@ import os
 from dotenv import load_dotenv
 from google import genai
 
+
+
 # 从环境变量里取出 key 的值，赋给变量 api_key。
 
 
