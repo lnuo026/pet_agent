@@ -36,7 +36,7 @@ def test_chat_red_contract_without_real_external_calls(monkeypatch) -> None:
      ) -> None:
           database_writes.append(
                {
-                    "session_id": session_id,
+                    "sessionId": session_id,
                     "role": role,
                     "content": content,
                     "triageLevel": triage_level,
@@ -92,7 +92,7 @@ def test_chat_red_contract_without_real_external_calls(monkeypatch) -> None:
           {
                "sessionId": "baseline-red-001",
                "role": "assistant",
-               "content": "Immediate emergency",
+               "content": "Immediate emergency.",
                "triageLevel": "red",
           },
      ]
