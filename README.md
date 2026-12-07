@@ -53,24 +53,47 @@ pet-triage/
 │       ├── gemini.py           # Gemini client and system prompt
 │       ├── triage.py           # Extracts triage tags from model output
 │       ├── session.py          # Per-session conversation memory
-│       └── db.py               # MongoDB chat-log writer
-├── test_triage.py              # Early manual Gemini experiment
+│       ├── db.py               # MongoDB chat-log writer
+│       └── tests/
+│           └── test_api_baseline.py   # Baseline contract tests
+├── manual_probe.py             # Early manual Gemini experiment (not collected by pytest)
+├── pyproject.toml              # Dependency declaration + pytest config
+├── uv.lock                     # Exact versions of all 48 resolved packages
 ├── .env                        # Local secrets; never commit this file
 └── README.md
 ```
 
 ## Run locally
 
-### 1. Open the project and activate its virtual environment
+### 1. Install uv
+
+[uv](https://docs.astral.sh/uv/) manages the virtual environment and installs the exact package versions recorded in `uv.lock`.
 
 ```bash
-cd /Users/a11111/WorkSpace/python/agent/pet-triage
-source .venv/bin/activate
+brew install uv                                    # macOS
+curl -LsSf https://astral.sh/uv/install.sh | sh    # Linux / alternative
 ```
 
-### 2. Configure environment variables
+Install uv outside any virtual environment: it is the tool that creates them.
 
-Create or update the local `.env` file. Never paste a real API key into this README, Git commits, screenshots, or chat messages.
+### 2. Install dependencies
+
+```bash
+cd pet-triage
+uv sync
+```
+
+This creates `.venv` and installs every package at the version pinned in `uv.lock`. You do not need to create or activate the virtual environment yourself.
+
+To install runtime dependencies only, without the test tooling:
+
+```bash
+uv sync --no-dev
+```
+
+### 3. Configure environment variables
+
+Create a local `.env` file. Never paste a real API key into this README, Git commits, screenshots, or chat messages.
 
 ```env
 GEMINI_API_KEY=your_google_ai_studio_key
@@ -79,17 +102,27 @@ MONGO_URI=your_mongodb_connection_string
 
 `GEMINI_API_KEY` is required when the application starts. `MONGO_URI` is needed for successful database logging during a chat request.
 
-### 3. Start the development server
+### 4. Start the development server
 
 ```bash
-uvicorn app.main:app --reload
+uv run uvicorn app.main:app --reload
 ```
+
+`uv run` executes a command inside the project environment, so no manual activation step is needed.
 
 When startup succeeds, open the interactive API documentation:
 
 ```text
 http://127.0.0.1:8000/docs
 ```
+
+### 5. Run the tests
+
+```bash
+uv run pytest
+```
+
+Expected output: `2 passed`. Collection is limited to `app/tests/`, so `manual_probe.py` is never executed by the test run.
 
 ## API
 
