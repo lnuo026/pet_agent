@@ -1,0 +1,26 @@
+[project]
+name = "pet-triage"
+version = "0.1.0"
+description = "AI-assisted pet emergency triage backend"
+requires-python = ">=3.14"
+
+dependencies = [
+     "fastapi>=0.139",
+     "uvicorn>=0.51",
+     "pydantic>=2.13",
+     "pydantic-settings>=2.14",
+     "google-genai>=2.6",
+     "slowapi>=0.1.10",
+     "motor>=3.7",
+]
+
+[dependency-groups]
+dev = [
+     "pytest>=9.1",
+     "httpx>=0.28",
+     "python-dotenv>=1.2",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["app/tests"]
