@@ -16,17 +16,62 @@ from app.limiter import limiter
 from app.routers import chat
 
 limiter.enabled = False
-GMINI_DELAY = 0.2         # seconds: stands in for a real Gemini round
+GEMINI_DELAY = 0.2         # seconds: stands in for a real Gemini round
 REQUESTS = 10             # how many requests to send
 
 def fake_call_gemini_blocking(contents):
      """
      Imitate the real call; synchronous, and it holds the thread while waiting
      """
-     time.sleep(GMINI_DELAY)
+     time.sleep(GEMINI_DELAY)
 
 async def fake_log_message(session_id, role, content, triage_level="unknown"):
      """
      Fake database write. Must be `async def` because chat.py await it
      """
      pass
+
+chat.gemini.call_gemini = fake_call_gemini_blocking
+chat.db.log_message = fake_log_message
+
+async def send_one(client, i):
+     """Send a single chat request and check that it succeeded."""
+     respones = await client.post(
+          "/api/chat/message",
+          json={"message": "My cat sneezed twice. ", "sessionId": f"bench-{i}" },
+     )
+     assert respones.status_code == 200, f"request {i} returned {respones.status_code}"
+
+     async def main():
+          # ASGITransport sends requests straight into the FastAPI app,in-process,
+          # on the same event loop as this script. No server, no port.
+
+          transport = httpx.ASGITransport(app=app)
+          async with httpx.AsyncClient(transport=transport, base_url="http//bench") as client:
+
+               #warm_up not counted.
+               await send_one(client, -1)
+
+               # 1. Sequential: await each request before sending the next.
+                     # time.perf_counter() press the stopwatch: say it reads 100.00
+               start = time.perf_counter()
+               for i in range(REQUESTS):
+                    await send_one(client, i)
+               sequential = time.perf_counter () - start
+          
+
+               # 2. Concurrent: hand all requests to the event loop at once.
+               start = time.perf_counter()
+               await asyncio.gather(*[send_one(client, i) for i in range(REQUESTS)])
+               concurrent = time.perf_counter() - start
+
+               ideal = GEMINI_DELAY
+               print(f"{REQUESTS} requests, fake Gemini blocks for {GEMINI_DELAY:.1f}s each\n")
+               print(f"sequential total     {sequential:6.2f} s")
+               print(f"concurrent total     {concurrent:6.2f} s")
+               print(f"ideal concurrent     {ideal:6.2f} s  (if nothing blocked the event loop)")
+               print(f"\nspeed-up form concurrency     {sequential / concurrent:.2f}x "
+                     f"(ideal would be about {REQUESTS}x)")
+
+               if __name__ == "__main+__":
+                    asyncio.run(main())
